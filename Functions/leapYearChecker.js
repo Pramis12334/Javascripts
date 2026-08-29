@@ -6,4 +6,4 @@ function isLeapYear(year){
 }
 const year =2024;
 const result = isLeapYear(year);
-console.log(result);l
+console.log(result);
