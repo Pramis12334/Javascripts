@@ -42,3 +42,68 @@ function compactFragments(shuffledFragments){
 const compactedShuffledFragments = compactFragments([{ id: 1, text: "Hello" }, undefined, { id: 2, text: "World" }]);
 
 console.log(compactedShuffledFragments);
+
+function sortFragments(compactedFragments){
+  let sorted = [];
+    for(const fragment of compactedFragments){
+      let inserted = false;
+      for(let i =0; i<sorted.length; i++){
+        if(fragment.id < sorted[i].id){
+          sorted.splice(i,0,fragment);
+          inserted = true;
+          break;
+        }
+      }
+      if(!inserted){
+        sorted.push(fragment);
+      }
+    }
+  return sorted;
+}
+
+const sortedFragments = sortFragments([{ id: 30, text: "c" }, { id: 10, text: "a" }, { id: 10, text: "dup" }, { id: 20, text: "b" }]);
+
+console.log(sortedFragments);
+
+function dedupeFragments(sortedFragments){
+  let dedupe = [];
+  for(const fragments of sortedFragments){
+    if(dedupe.length === 0 || dedupe[dedupe.length-1].id !== fragments.id){
+    dedupe.push(fragments);
+    } else {
+      console.log(`[DEDUPED] id: ${fragments.id}`);
+    }
+  }
+  return dedupe;
+}
+
+let dedupedFragments = dedupeFragments([{ id: 1, text: "first" }, { id: 1, text: "dup" }, { id: 2, text: "second" }]);
+console.log(dedupedFragments);
+
+function fillMissingFragments(dedupedFragments){
+  let missing = [];
+  for(let i = 0; i<dedupedFragments.length; i++){
+    missing.push(dedupedFragments[i]);
+    if(i <dedupedFragments.length-1){
+      let currentId = dedupedFragments[i].id;
+      let nextId = dedupedFragments[i+1].id;
+      while(currentId + 1 <nextId){
+        currentId++;
+        missing.push({
+          id: currentId,
+          text: "[...]"
+        });
+        console.log("[FILLED]");
+      }
+    }
+  }
+  return missing;
+}
+
+const filledFragments = fillMissingFragments([{ id: 1, text: "a" }, { id: 3, text: "c" }]);
+console.log(filledFragments);
+
+function assembleStory(fragments){
+  return fragments.map(fragment => fragment.text).join("\n");
+}
+console.log(assembleStory(filledFragments));
