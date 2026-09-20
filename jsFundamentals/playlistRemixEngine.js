@@ -40,41 +40,73 @@ const playlists = [
   ]
 ];
 
-function flattenPlaylists(playlists){
-  let flatten = [];
-  if(!Array.isArray(playlists)){
-    return flatten;
-   }
- for(let i =0; i<playlists.length; i++){
-   for(let j=0; j<playlists[i].length; j++){
-    let curr;
-    curr = playlists[i][j];
-    curr.source = [i,j];
-    flatten.push(curr);
-   }
- }
- return flatten;
-}
-
-const flatten = flattenPlaylists(playlists);
-
-function scoreTracks(flatten){
-  for(let i =0; i<flatten.length; i++){
-    flatten[i].score = flatten[i].votes * 10 - Math.abs(flatten[i].bpm - 120);
+function flattenPlaylists(playlists) {
+  if (!Array.isArray(playlists)) {
+    return [];
   }
-  return flatten;
-}
 
-const scored = scoreTracks(flatten);
+  const flattened = [];
 
-function dedupeTracks(scored){
-  let deduped = [];
-  for(let i = 0; i<scored.length; i++){
-    if(!deduped.some(u => u.artist === scored[i].artist)){
-      deduped.push(scored[i]);
+  for (let i = 0; i < playlists.length; i++) {
+    for (let j = 0; j < playlists[i].length; j++) {
+      flattened.push({
+        ...playlists[i][j],
+        source: [i, j]
+      });
     }
   }
-  return deduped;
+
+  return flattened;
 }
 
-console.log(dedupeTracks(scored));
+function scoreTracks(tracks) {
+  return tracks.map(track => ({
+    ...track,
+    score: track.votes * 10 - Math.abs(track.bpm - 120)
+  }));
+}
+
+function dedupeTracks(tracks) {
+  const seen = new Set();
+  const result = [];
+
+  for (const track of tracks) {
+    if (!seen.has(track.trackId)) {
+      seen.add(track.trackId);
+      result.push(track);
+    }
+  }
+
+  return result;
+}
+
+function enforceArtistQuota(tracks, maxPerArtist) {
+  const counts = {};
+  const result = [];
+
+  for (const track of tracks) {
+    counts[track.artist] = (counts[track.artist] || 0) + 1;
+
+    if (counts[track.artist] <= maxPerArtist) {
+      result.push(track);
+    }
+  }
+
+  return result;
+}
+
+function buildSchedule(tracks) {
+  return tracks.map((track, index) => ({
+    slot: index + 1,
+    trackId: track.trackId
+  }));
+}
+
+function remixPlaylist(playlists, maxPerArtist) {
+  const flattened = flattenPlaylists(playlists);
+  const scored = scoreTracks(flattened);
+  const deduped = dedupeTracks(scored);
+  const quotaApplied = enforceArtistQuota(deduped, maxPerArtist);
+
+  return buildSchedule(quotaApplied);
+}
