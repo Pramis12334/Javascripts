@@ -1,0 +1,25 @@
+ul{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.filled{
+  background-color: white;
+}
+li{
+  display: flex;
+  gap: 40px;
+}
+.main{
+    margin-top: 25vh;
+    margin-left: 25vh;
+    padding: 25vh;
+    display: flex;
+    align-items: center;
+    justify-items: center;
+}
+.line{
+  border: 0;
+  border-top: 2px solid black;
+  width: 100%;
+}
