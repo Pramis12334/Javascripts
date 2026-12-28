@@ -1,0 +1,9 @@
+*{
+  margin: 10;
+  padding: 10;
+}
+.textarea{
+  margin: 20;
+  padding: 20;
+  max-width: 90%;
+}
